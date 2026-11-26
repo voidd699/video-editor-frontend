@@ -27,50 +27,45 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   const getIcon = () => {
     switch (type) {
       case 'success':
-        return <CheckCircle2 className="w-8 h-8 text-emerald-400" />;
+        return <CheckCircle2 className="w-7 h-7 text-[#27a644]" />;
       case 'error':
-        return <AlertCircle className="w-8 h-8 text-red-400" />;
+        return <AlertCircle className="w-7 h-7 text-[#eb5757]" />;
       case 'confirm':
-        return <HelpCircle className="w-8 h-8 text-indigo-400" />;
+        return <HelpCircle className="w-7 h-7 text-[#d0d6e0]" />;
       default:
-        return <Info className="w-8 h-8 text-indigo-400" />;
+        return <Info className="w-7 h-7 text-[#d0d6e0]" />;
     }
   };
 
   const getHeaderBg = () => {
     switch (type) {
       case 'success':
-        return 'bg-emerald-500/10 border-emerald-500/20';
+        return 'bg-[#27a644]/10 border-white/[0.07]';
       case 'error':
-        return 'bg-red-500/10 border-red-500/20';
-      case 'confirm':
-        return 'bg-indigo-500/10 border-indigo-500/20';
+        return 'bg-[#eb5757]/10 border-white/[0.07]';
       default:
-        return 'bg-indigo-500/10 border-indigo-500/20';
+        return 'bg-[#08090a] border-white/[0.07]';
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-dark-800 border border-dark-700 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden select-none animate-in fade-in zoom-in-95 duration-150">
-        {/* Header Icon */}
+      <div className="panel-enter bg-[#0f1011] border border-white/[0.08] w-full max-w-sm rounded-xl overflow-hidden select-none">
         <div className={`p-5 flex flex-col items-center justify-center text-center border-b ${getHeaderBg()}`}>
           <div className="mb-2">{getIcon()}</div>
-          <h3 className="text-sm font-semibold text-slate-100">{title}</h3>
+          <h3 className="text-sm font-medium text-white">{title}</h3>
         </div>
 
-        {/* Body Message */}
-        <div className="p-5 text-center text-xs text-slate-300 leading-relaxed">
+        <div className="p-5 text-center text-xs text-[#8a8f98] leading-relaxed">
           {message}
         </div>
 
-        {/* Actions Footer */}
-        <div className="p-4 bg-dark-900/60 border-t border-dark-700/60 flex items-center justify-center space-x-2">
+        <div className="p-4 bg-[#08090a] border-t border-white/[0.07] flex items-center justify-center space-x-2">
           {type === 'confirm' ? (
             <>
               <button
                 onClick={onClose}
-                className="flex-1 py-2 px-3 bg-dark-700 hover:bg-dark-600 text-slate-300 rounded-xl text-xs font-medium transition-colors"
+                className="ui-press linear-ghost flex-1 py-2 px-3 text-xs font-medium"
               >
                 {cancelText}
               </button>
@@ -79,7 +74,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   if (onConfirm) onConfirm();
                   onClose();
                 }}
-                className="flex-1 py-2 px-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/30 transition-all"
+                className="ui-press linear-cta flex-1 py-2 px-3 text-xs"
               >
                 {confirmText}
               </button>
@@ -87,7 +82,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
           ) : (
             <button
               onClick={onClose}
-              className="w-full py-2 px-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/30 transition-all"
+              className="ui-press linear-cta w-full py-2 px-4 text-xs"
             >
               OK
             </button>

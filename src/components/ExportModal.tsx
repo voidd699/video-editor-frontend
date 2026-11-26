@@ -21,7 +21,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [exportStatus, setExportStatus] = useState<ExportStatusResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Reset state when opening modal
   useEffect(() => {
     if (isOpen) {
       setIsExporting(false);
@@ -31,7 +30,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
   }, [isOpen]);
 
-  // Poll Export Job Status when active jobId exists
   useEffect(() => {
     if (!jobId || !isExporting) return;
 
@@ -63,7 +61,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     setErrorMsg(null);
     setExportStatus(null);
 
-    // Update canvas settings based on selection
     let width = 1920;
     let height = 1080;
     if (resolution === '720p') {
@@ -90,28 +87,25 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-dark-800 border border-dark-700 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden select-none animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="p-4 border-b border-dark-700 flex items-center justify-between bg-dark-800">
-          <div className="flex items-center space-x-2 text-slate-100 font-semibold text-sm">
-            <Film className="w-5 h-5 text-indigo-400" />
-            <span>Server FFmpeg Export Pipeline</span>
+      <div className="panel-enter bg-[#0f1011] border border-white/[0.08] w-full max-w-md rounded-xl overflow-hidden select-none">
+        <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between bg-[#08090a]">
+          <div className="flex items-center space-x-2.5 text-white font-medium text-sm">
+            <Film className="w-4 h-4 text-[#8a8f98]" />
+            <span>Server FFmpeg Export</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-dark-700 transition-colors"
+            className="ui-press p-1.5 rounded-md text-[#8a8f98] hover:text-white hover:bg-white/[0.05]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Body */}
         <div className="p-5 space-y-5">
           {!isExporting && !exportStatus?.downloadUrl ? (
             <>
-              {/* Preset Selectors */}
               <div className="space-y-2">
-                <label className="text-xs font-medium text-slate-300">
+                <label className="text-xs font-medium text-[#d0d6e0]">
                   Target Canvas Resolution
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -123,31 +117,30 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     <button
                       key={res.id}
                       onClick={() => setResolution(res.id as any)}
-                      className={`p-3 rounded-xl border text-left transition-all ${
+                      className={`ui-press p-3 rounded-md border text-left ${
                         resolution === res.id
-                          ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300 font-semibold shadow-md'
-                          : 'bg-dark-900 border-dark-700 text-slate-400 hover:text-slate-200'
+                          ? 'bg-[#161718] border-white/25 text-white font-medium'
+                          : 'bg-[#08090a] border-white/[0.08] text-[#8a8f98] hover:text-[#d0d6e0]'
                       }`}
                     >
                       <p className="text-xs">{res.label}</p>
-                      <p className="text-[10px] font-mono text-slate-500 mt-0.5">{res.desc}</p>
+                      <p className="text-[10px] font-mono text-[#62666d] mt-0.5">{res.desc}</p>
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Framerate Selection */}
               <div className="space-y-2">
-                <label className="text-xs font-medium text-slate-300">Frame Rate (FPS)</label>
+                <label className="text-xs font-medium text-[#d0d6e0]">Frame Rate (FPS)</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[30, 60].map((f) => (
                     <button
                       key={f}
                       onClick={() => setFps(f)}
-                      className={`py-2 text-xs font-mono rounded-xl border text-center transition-all ${
+                      className={`ui-press py-2 text-xs font-mono rounded-md border text-center ${
                         fps === f
-                          ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300 font-semibold'
-                          : 'bg-dark-900 border-dark-700 text-slate-400 hover:text-slate-200'
+                          ? 'bg-[#161718] border-white/25 text-white font-medium'
+                          : 'bg-[#08090a] border-white/[0.08] text-[#8a8f98] hover:text-[#d0d6e0]'
                       }`}
                     >
                       {f} FPS
@@ -157,64 +150,60 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               </div>
 
               {errorMsg && (
-                <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400 flex items-center space-x-2">
+                <div className="p-3 bg-[#eb5757]/10 border border-[#eb5757]/30 rounded-md text-xs text-[#eb5757] flex items-center space-x-2">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   <span>{errorMsg}</span>
                 </div>
               )}
 
-              {/* Start Export Action */}
               <button
                 onClick={handleStartExport}
-                className="w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold rounded-xl text-xs flex items-center justify-center space-x-2 shadow-lg shadow-indigo-500/25 transition-all transform active:scale-98"
+                className="ui-press linear-cta w-full py-2.5 text-[13px] flex items-center justify-center space-x-2"
               >
                 <Download className="w-4 h-4" />
                 <span>Render Video on Server</span>
               </button>
             </>
           ) : isExporting || exportStatus?.status === 'processing' || exportStatus?.status === 'queued' ? (
-            /* Render Progress View */
             <div className="py-6 flex flex-col items-center justify-center text-center space-y-4">
               <div className="relative">
-                <Loader2 className="w-12 h-12 text-indigo-500 animate-spin stroke-[1.5]" />
-                <span className="absolute inset-0 flex items-center justify-center font-mono text-xs font-bold text-slate-200">
+                <Loader2 className="w-12 h-12 text-[#e4f222] animate-spin stroke-[1.5]" />
+                <span className="absolute inset-0 flex items-center justify-center font-mono text-xs font-medium text-white">
                   {exportStatus?.progress || 0}%
                 </span>
               </div>
 
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-slate-200">
+                <p className="text-sm font-medium text-white">
                   Server FFmpeg Render in Progress...
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#8a8f98]">
                   Applying trims, speed changes, text overlays, and filters
                 </p>
               </div>
 
-              {/* Animated Progress Bar */}
-              <div className="w-full bg-dark-900 border border-dark-700 h-3 rounded-full overflow-hidden p-0.5">
+              <div className="w-full bg-[#08090a] border border-white/[0.08] h-2.5 rounded-full overflow-hidden p-0.5">
                 <div
-                  className="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-300"
+                  className="bg-[#e4f222] h-full rounded-full transition-[width] duration-300"
                   style={{ width: `${exportStatus?.progress || 0}%` }}
                 />
               </div>
             </div>
           ) : exportStatus?.status === 'completed' && exportStatus.downloadUrl ? (
-            /* Render Complete Download View */
             <div className="py-6 flex flex-col items-center justify-center text-center space-y-4">
-              <div className="w-14 h-14 bg-emerald-500/10 border border-emerald-500/30 rounded-full flex items-center justify-center text-emerald-400">
-                <CheckCircle2 className="w-8 h-8" />
+              <div className="w-12 h-12 bg-[#27a644]/15 border border-[#27a644]/30 rounded-full flex items-center justify-center text-[#27a644]">
+                <CheckCircle2 className="w-6 h-6" />
               </div>
 
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-slate-100">Video Rendered Successfully!</p>
-                <p className="text-xs text-slate-400">Your MP4 output file is ready for download.</p>
+                <p className="text-sm font-medium text-white">Video Rendered Successfully!</p>
+                <p className="text-xs text-[#8a8f98]">Your MP4 output file is ready for download.</p>
               </div>
 
               <a
                 href={exportStatus.downloadUrl}
                 download
-                className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-xs flex items-center justify-center space-x-2 shadow-lg shadow-emerald-600/30 transition-all transform active:scale-98"
+                className="ui-press linear-cta w-full py-2.5 text-[13px] flex items-center justify-center space-x-2"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Processed Video (MP4)</span>

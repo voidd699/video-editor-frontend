@@ -58,26 +58,24 @@ export const MediaBin: React.FC<MediaBinProps> = ({
   };
 
   return (
-    <div className="w-80 bg-dark-800 border-r border-dark-700 flex flex-col h-full select-none">
-      {/* Panel Header */}
-      <div className="p-3 border-b border-dark-700 flex items-center justify-between">
+    <div className="w-80 bg-[#0f1011] border-r border-white/[0.07] flex flex-col h-full select-none">
+      <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between bg-[#08090a]">
         <div className="flex items-center space-x-2">
-          <Video className="w-4 h-4 text-indigo-400" />
-          <h2 className="text-xs font-semibold text-slate-200 uppercase tracking-wider">
+          <Video className="w-3.5 h-3.5 text-[#8a8f98]" />
+          <h2 className="text-[11px] font-medium text-[#d0d6e0] uppercase tracking-wider">
             Media Library
           </h2>
         </div>
-        <span className="text-xs font-mono bg-dark-700 px-2 py-0.5 rounded text-slate-400">
+        <span className="text-[11px] font-mono bg-white/[0.05] px-2 py-0.5 rounded text-[#8a8f98]">
           {mediaFiles.length} files
         </span>
       </div>
 
-      {/* Drop Zone / Upload Action */}
-      <div className="p-3 border-b border-dark-700">
+      <div className="p-3.5 border-b border-white/[0.07]">
         <input
           ref={fileInputRef}
           type="file"
-          accept="video/*,audio/*,image/*"
+          accept="video/*,audio/*,image/*,.mp3,.wav,.aac,.m4a,.ogg"
           className="hidden"
           onChange={handleFileChange}
         />
@@ -86,27 +84,26 @@ export const MediaBin: React.FC<MediaBinProps> = ({
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className="border-2 border-dashed border-dark-600 hover:border-indigo-500/60 rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer bg-dark-900/40 hover:bg-dark-700/30 transition-all group"
+          className="border border-dashed border-white/[0.12] hover:border-white/[0.25] rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer bg-[#08090a]/60 hover:bg-white/[0.03] transition-colors group"
         >
-          <div className="p-2.5 bg-dark-700 rounded-full group-hover:bg-indigo-600/20 group-hover:text-indigo-400 text-slate-400 transition-all mb-2">
-            <Upload className="w-5 h-5" />
+          <div className="p-2 bg-[#161718] border border-white/[0.07] rounded-full group-hover:text-white text-[#8a8f98] transition-colors mb-2">
+            <Upload className="w-4 h-4" />
           </div>
-          <p className="text-xs font-medium text-slate-300 group-hover:text-white">
+          <p className="text-xs font-medium text-[#d0d6e0] group-hover:text-white">
             Click to upload media
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5">MP4, MOV, MP3, WAV, JPG, PNG</p>
+          <p className="text-[11px] text-[#62666d] mt-0.5">MP4, MOV, MP3, WAV, AAC, M4A, JPG, PNG</p>
         </div>
 
-        {/* Uploading Progress State */}
         {isUploading && (
-          <div className="mt-3 p-2.5 bg-dark-900/80 rounded-lg border border-dark-700">
-            <div className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+          <div className="mt-3 p-2.5 bg-[#08090a] rounded-md border border-white/[0.08]">
+            <div className="flex items-center justify-between text-xs text-[#d0d6e0] mb-1.5">
               <span>Uploading media...</span>
               <span className="font-mono">{uploadProgress}%</span>
             </div>
-            <div className="w-full bg-dark-700 h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-[#161718] h-1.5 rounded-full overflow-hidden">
               <div
-                className="bg-gradient-to-r from-indigo-500 to-purple-500 h-full transition-all duration-200"
+                className="bg-[#e4f222] h-full transition-[width] duration-200"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
@@ -114,20 +111,19 @@ export const MediaBin: React.FC<MediaBinProps> = ({
         )}
 
         {errorMsg && (
-          <div className="mt-2.5 p-2 bg-red-500/10 border border-red-500/30 rounded text-xs text-red-400 flex items-center space-x-1.5">
+          <div className="mt-2.5 p-2 bg-[#eb5757]/10 border border-[#eb5757]/30 rounded-md text-xs text-[#eb5757] flex items-center space-x-1.5">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
       </div>
 
-      {/* Media Cards List (Draggable into timeline) */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
         {mediaFiles.length === 0 ? (
-          <div className="h-40 flex flex-col items-center justify-center text-center p-4 text-slate-500">
-            <Video className="w-8 h-8 mb-2 stroke-[1.5] text-slate-600" />
-            <p className="text-xs">No media files in project</p>
-            <p className="text-[11px] text-slate-600 mt-1">
+          <div className="h-40 flex flex-col items-center justify-center text-center p-4 text-[#62666d]">
+            <Video className="w-8 h-8 mb-2 stroke-[1.5] text-[#383b3f]" />
+            <p className="text-xs text-[#8a8f98]">No media files in project</p>
+            <p className="text-[11px] text-[#62666d] mt-1">
               Upload video, audio, or image files to begin editing
             </p>
           </div>
@@ -143,10 +139,9 @@ export const MediaBin: React.FC<MediaBinProps> = ({
                 onDragStart={(e) => {
                   e.dataTransfer.setData('application/json', JSON.stringify(media));
                 }}
-                className="group relative bg-dark-900/70 border border-dark-700 hover:border-dark-600 rounded-xl p-2 flex items-center space-x-3 transition-all hover:shadow-md cursor-grab active:cursor-grabbing"
+                className="group relative bg-[#161718]/70 border border-white/[0.07] hover:border-white/[0.14] rounded-xl p-2 flex items-center space-x-3 transition-colors cursor-grab active:cursor-grabbing"
               >
-                {/* Thumbnail Snapshot */}
-                <div className="relative w-20 h-14 bg-dark-800 rounded-lg overflow-hidden flex-shrink-0 border border-dark-700 flex items-center justify-center">
+                <div className="relative w-20 h-14 bg-[#08090a] rounded-md overflow-hidden flex-shrink-0 border border-white/[0.07] flex items-center justify-center">
                   {isVideo && media.thumbnailUrl ? (
                     <img
                       src={media.thumbnailUrl}
@@ -157,8 +152,8 @@ export const MediaBin: React.FC<MediaBinProps> = ({
                       }}
                     />
                   ) : isAudio ? (
-                    <div className="w-full h-full bg-indigo-950/40 flex items-center justify-center text-indigo-400">
-                      <Music className="w-6 h-6" />
+                    <div className="w-full h-full bg-[#161718] flex items-center justify-center text-[#8a8f98]">
+                      <Music className="w-5 h-5" />
                     </div>
                   ) : (
                     <img
@@ -168,35 +163,33 @@ export const MediaBin: React.FC<MediaBinProps> = ({
                     />
                   )}
 
-                  <span className="absolute bottom-1 right-1 bg-dark-900/90 text-[10px] font-mono px-1 py-0.5 rounded text-slate-300 border border-dark-700">
+                  <span className="absolute bottom-1 right-1 bg-[#08090a]/90 text-[10px] font-mono px-1 py-0.5 rounded text-[#d0d6e0]">
                     {formatDuration(media.duration)}
                   </span>
                 </div>
 
-                {/* Details */}
                 <div className="flex-1 min-w-0 pr-2">
-                  <p className="text-xs font-medium text-slate-200 truncate group-hover:text-white">
+                  <p className="text-xs font-medium text-[#d0d6e0] truncate group-hover:text-white">
                     {media.originalName}
                   </p>
                   <div className="flex items-center space-x-2 mt-1">
-                    <span className="text-[10px] font-mono text-slate-400 uppercase bg-dark-800 px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] font-mono text-[#8a8f98] uppercase bg-white/[0.05] px-1.5 py-0.5 rounded">
                       {isVideo ? 'Video' : isAudio ? 'Audio' : 'Image'}
                     </span>
                     {media.resolution && (
-                      <span className="text-[10px] font-mono text-slate-500">
+                      <span className="text-[10px] font-mono text-[#62666d]">
                         {media.resolution}
                       </span>
                     )}
                   </div>
                 </div>
 
-                {/* Quick Add Button */}
                 <button
                   onClick={() => onAddClipToTimeline(media)}
                   title="Add to Timeline"
-                  className="p-1.5 bg-dark-700 hover:bg-indigo-600 text-slate-300 hover:text-white rounded-lg transition-colors flex-shrink-0"
+                  className="ui-press p-1.5 bg-[#08090a] hover:bg-white/[0.08] border border-white/[0.08] text-[#d0d6e0] hover:text-white rounded-md flex-shrink-0"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-3.5 h-3.5" />
                 </button>
               </div>
             );

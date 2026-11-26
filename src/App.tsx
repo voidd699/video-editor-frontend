@@ -26,7 +26,6 @@ const DEFAULT_TIMELINE: TimelineSchema = {
   transitions: []
 };
 
-// Initial state loader (restores auto-saved project if present)
 const getInitialState = (): { timeline: TimelineSchema; name: string; id?: string } => {
   try {
     const saved = localStorage.getItem(AUTO_SAVE_KEY);
@@ -69,14 +68,16 @@ export const App: React.FC = () => {
 
   const [selectedClipId, setSelectedClipId] = useState<string | null>(null);
   const [selectedTextOverlayId, setSelectedTextOverlayId] = useState<string | null>(null);
+  const [selectedTransitionSeam, setSelectedTransitionSeam] = useState<{
+    fromClipId: string;
+    toClipId: string;
+  } | null>(null);
 
-  // Modal States
   const [isExportOpen, setIsExportOpen] = useState<boolean>(false);
   const [isProjectManagerOpen, setIsProjectManagerOpen] = useState<boolean>(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
-  // Custom Notification Modal State
   const [notification, setNotification] = useState<NotificationState>({
     isOpen: false,
     title: '',
@@ -84,14 +85,12 @@ export const App: React.FC = () => {
     type: 'info'
   });
 
-  // Load uploaded media files from backend on initial mount
   useEffect(() => {
     api.getAllMediaFiles()
       .then((files) => setMediaFiles(files))
       .catch((err) => console.warn('Could not connect to backend upload endpoint:', err));
   }, []);
 
-  // Auto-Save Effect: Automatically persists project changes to localStorage
   useEffect(() => {
     try {
       const payload = {
@@ -107,14 +106,12 @@ export const App: React.FC = () => {
     }
   }, [timeline, projectName, projectId]);
 
-  // Compute total timeline duration from all clips and text overlays
   const totalDuration = Math.max(
     5,
     ...timeline.tracks.flatMap((t) => t.clips.map((c) => c.start + c.duration)),
     ...timeline.textOverlays.map((t) => t.end)
   );
 
-  // Animation Loop for Playhead
   const lastTickRef = useRef<number>(performance.now());
   useEffect(() => {
     let animFrame: number;
@@ -143,7 +140,6 @@ export const App: React.FC = () => {
     return () => cancelAnimationFrame(animFrame);
   }, [isPlaying, totalDuration]);
 
-  // Global Keyboard Shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
@@ -187,39 +183,26 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedClipId, selectedTextOverlayId, undo, redo, setTimeline]);
 
-  // Add Uploaded Media to Timeline Track with Overlap Prevention
   const handleAddMediaToTimeline = (media: MediaFileMetadata) => {
     handleAddMediaToTimelineAtTime(media, currentTime, media.mimeType.startsWith('audio/') ? 'audio' : 'video');
   };
 
-  // Drag & Drop Media onto Timeline at specific timestamp with Overlap Prevention
   const handleAddMediaToTimelineAtTime = (
     media: MediaFileMetadata,
     targetTime: number,
-    trackType: 'video' | 'audio'
+    _trackType: 'video' | 'audio'
   ) => {
     const isAudio = media.mimeType.startsWith('audio/');
-    const actualType = isAudio ? 'audio' : 'video';
+    const actualType: 'video' | 'audio' = isAudio ? 'audio' : 'video';
     const clipDuration = media.duration || 5;
+    const newClipId = `clip_${Date.now()}`;
 
     setTimeline((prev) => {
-      const tracks = [...prev.tracks];
-      let targetTrack = tracks.find((t) => t.type === actualType);
+      const existingTrackIndex = prev.tracks.findIndex((t) => t.type === actualType);
+      const existingClips = existingTrackIndex >= 0 ? prev.tracks[existingTrackIndex].clips : [];
 
-      if (!targetTrack) {
-        targetTrack = {
-          id: `track_${actualType}_${Date.now()}`,
-          type: actualType,
-          name: `${actualType === 'video' ? 'Video' : 'Audio'} Track ${tracks.length + 1}`,
-          muted: false,
-          clips: []
-        };
-        tracks.push(targetTrack);
-      }
-
-      // Calculate non-overlapping start time
       let startTime = Math.max(0, targetTime);
-      const sortedClips = [...targetTrack.clips].sort((a, b) => a.start - b.start);
+      const sortedClips = [...existingClips].sort((a, b) => a.start - b.start);
 
       for (const existing of sortedClips) {
         if (startTime < existing.start + existing.duration && startTime + clipDuration > existing.start) {
@@ -228,7 +211,7 @@ export const App: React.FC = () => {
       }
 
       const newClip: Clip = {
-        id: `clip_${Date.now()}`,
+        id: newClipId,
         fileId: media.id,
         name: media.originalName,
         type: actualType,
@@ -241,13 +224,28 @@ export const App: React.FC = () => {
         filter: 'none'
       };
 
-      targetTrack.clips.push(newClip);
-      setSelectedClipId(newClip.id);
+      const tracks =
+        existingTrackIndex >= 0
+          ? prev.tracks.map((track, idx) =>
+              idx === existingTrackIndex ? { ...track, clips: [...track.clips, newClip] } : track
+            )
+          : [
+              ...prev.tracks,
+              {
+                id: `track_${actualType}_${Date.now()}`,
+                type: actualType,
+                name: `${actualType === 'video' ? 'Video' : 'Audio'} Track ${prev.tracks.length + 1}`,
+                muted: false,
+                clips: [newClip]
+              }
+            ];
+
       return { ...prev, tracks };
     });
+
+    setSelectedClipId(newClipId);
   };
 
-  // Manual Save Project to Backend Database
   const handleSaveProject = async () => {
     setIsSaving(true);
     try {
@@ -271,7 +269,6 @@ export const App: React.FC = () => {
     }
   };
 
-  // Load Saved Project from DB
   const handleLoadProject = (proj: ProjectRecord) => {
     setProjectId(proj.id);
     setProjectName(proj.name);
@@ -281,7 +278,6 @@ export const App: React.FC = () => {
     setCurrentTime(0);
   };
 
-  // Create New Project with Modal Confirmation
   const handleNewProject = () => {
     setNotification({
       isOpen: true,
@@ -304,7 +300,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="flex flex-col h-screen w-screen bg-dark-900 overflow-hidden select-none">
-      {/* Top Header */}
       <Header
         projectName={projectName}
         onProjectNameChange={setProjectName}
@@ -321,51 +316,70 @@ export const App: React.FC = () => {
         autoSaveTime={autoSaveTime}
       />
 
-      {/* Main Workspace (Media Bin | Preview Player | Properties Inspector) */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Media Library Panel */}
         <MediaBin
           mediaFiles={mediaFiles}
           onMediaUploaded={(newFile) => setMediaFiles((prev) => [newFile, ...prev])}
           onAddClipToTimeline={handleAddMediaToTimeline}
         />
 
-        {/* Center Preview Player Viewport */}
         <PreviewPlayer
           timeline={timeline}
           currentTime={currentTime}
           onTimeUpdate={setCurrentTime}
           isPlaying={isPlaying}
           onPlayPauseToggle={() => setIsPlaying((p) => !p)}
+          onMasterVolumeChange={(mv) =>
+            setTimeline((prev) => ({ ...prev, masterVolume: mv }))
+          }
           mediaFiles={mediaFiles}
           totalDuration={totalDuration}
         />
 
-        {/* Right Properties Inspector */}
         <Inspector
           timeline={timeline}
+          mediaFiles={mediaFiles}
+          currentTime={currentTime}
           selectedClipId={selectedClipId}
           selectedTextOverlayId={selectedTextOverlayId}
+          selectedTransitionSeam={selectedTransitionSeam}
           onUpdateTimeline={setTimeline}
+          onJumpToTime={(t) => {
+            setIsPlaying(false);
+            setCurrentTime(t);
+          }}
         />
       </div>
 
-      {/* Bottom Multi-Track Timeline */}
       <Timeline
         timeline={timeline}
         currentTime={currentTime}
         onTimeUpdate={setCurrentTime}
         onUpdateTimeline={setTimeline}
         selectedClipId={selectedClipId}
-        onSelectClip={setSelectedClipId}
+        onSelectClip={(id) => {
+          setSelectedClipId(id);
+          if (id) setSelectedTransitionSeam(null);
+        }}
         selectedTextOverlayId={selectedTextOverlayId}
-        onSelectTextOverlay={setSelectedTextOverlayId}
+        onSelectTextOverlay={(id) => {
+          setSelectedTextOverlayId(id);
+          if (id) setSelectedTransitionSeam(null);
+        }}
+        selectedTransitionSeam={selectedTransitionSeam}
+        onSelectTransitionSeam={(seam) => {
+          setSelectedTransitionSeam(seam);
+          if (seam) {
+            setSelectedClipId(null);
+            setSelectedTextOverlayId(null);
+          }
+        }}
         mediaFiles={mediaFiles}
         totalDuration={totalDuration}
         onAddMediaToTimelineAtTime={handleAddMediaToTimelineAtTime}
+        onMediaUploaded={(newFile) => setMediaFiles((prev) => [newFile, ...prev])}
       />
 
-      {/* Modals */}
       <ExportModal
         isOpen={isExportOpen}
         onClose={() => setIsExportOpen(false)}
@@ -383,7 +397,6 @@ export const App: React.FC = () => {
         onClose={() => setIsShortcutsOpen(false)}
       />
 
-      {/* Global Custom Notification Modal */}
       <NotificationModal
         notification={notification}
         onClose={() => setNotification((prev) => ({ ...prev, isOpen: false }))}

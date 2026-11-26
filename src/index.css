@@ -2,37 +2,138 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-void: #08090a;
+  --color-carbon: #0f1011;
+  --color-obsidian: #161718;
+  --color-graphite: #23252a;
+  --color-smoke: #383b3f;
+  --color-ash: #62666d;
+  --color-fog: #8a8f98;
+  --color-mist: #d0d6e0;
+  --color-bone: #e5e5e6;
+  --color-paper: #ffffff;
+  --color-acid-lime: #e4f222;
+  --color-pulse-green: #27a644;
+  --color-coral-red: #eb5757;
+  --color-signal-teal: #02b8cc;
+  --color-iris-violet: #6366f1;
+  --color-lavender: #8b5cf6;
+
+  --shadow-subtle: rgb(35, 37, 42) 0px 0px 0px 1px inset;
+  --shadow-sm: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px;
+  --shadow-cta:
+    rgba(0, 0, 0, 0.01) 0px 5px 2px 0px,
+    rgba(0, 0, 0, 0.04) 0px 3px 2px 0px,
+    rgba(0, 0, 0, 0.07) 0px 1px 1px 0px,
+    rgba(0, 0, 0, 0.08) 0px 0px 1px 0px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 @layer base {
   body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: "cv01" on, "ss03" on, "zero" on;
+    background-color: var(--color-void);
+    color: var(--color-mist);
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-feature-settings: "cv01" on, "ss03" on;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.013em;
   }
 }
 
-/* Custom Scrollbar for NLE Dark Interface */
+.linear-card {
+  background-color: var(--color-carbon);
+  border-radius: 12px;
+  box-shadow: var(--shadow-subtle);
+}
+
+.linear-subtle {
+  background-color: rgba(255, 255, 255, 0.02);
+  border-radius: 6px;
+  box-shadow: var(--shadow-sm);
+}
+
+.linear-cta {
+  background-color: var(--color-acid-lime);
+  color: var(--color-void);
+  border-radius: 6px;
+  font-weight: 510;
+  letter-spacing: -0.011em;
+  box-shadow: var(--shadow-cta);
+}
+
+.linear-cta:hover:not(:disabled) {
+  background-color: #d7e51c;
+}
+
+.linear-ghost {
+  background-color: transparent;
+  border: 1px solid var(--color-graphite);
+  color: var(--color-mist);
+  border-radius: 6px;
+}
+
+.linear-ghost:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: var(--color-smoke);
+}
+
+.ui-press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.ui-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.panel-enter {
+  animation: panelEnter 180ms var(--ease-out) both;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #181b24;
+  background: var(--color-void);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2d3345;
+  background: var(--color-graphite);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4f46e5;
+  background: var(--color-smoke);
 }
 
-/* Timeline Custom Styles */
 .timeline-grid {
-  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 20px 100%;
 }

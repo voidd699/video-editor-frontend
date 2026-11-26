@@ -52,37 +52,35 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-dark-800 border border-dark-700 w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden select-none animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="p-4 border-b border-dark-700 flex items-center justify-between">
-          <div className="flex items-center space-x-2 text-slate-100 font-semibold text-sm">
-            <FolderOpen className="w-5 h-5 text-indigo-400" />
+      <div className="panel-enter bg-[#0f1011] border border-white/[0.08] w-full max-w-lg rounded-xl overflow-hidden select-none">
+        <div className="px-5 py-4 border-b border-white/[0.07] bg-[#08090a] flex items-center justify-between">
+          <div className="flex items-center space-x-2 text-white font-medium text-sm">
+            <FolderOpen className="w-4 h-4 text-[#8a8f98]" />
             <span>Saved Video Projects</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-dark-700 transition-colors"
+            className="ui-press p-1.5 rounded-md text-[#8a8f98] hover:text-white hover:bg-white/[0.05]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {error && (
-          <div className="mx-4 mt-3 p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-400 flex items-center space-x-2">
+          <div className="mx-4 mt-3 p-3 bg-[#eb5757]/10 border border-[#eb5757]/30 rounded-md text-xs text-[#eb5757] flex items-center space-x-2">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Project List */}
         <div className="p-4 max-h-96 overflow-y-auto space-y-2.5">
           {isLoading ? (
-            <div className="py-8 text-center text-xs text-slate-400">Loading saved projects...</div>
+            <div className="py-8 text-center text-xs text-[#8a8f98]">Loading saved projects...</div>
           ) : projects.length === 0 ? (
-            <div className="py-12 flex flex-col items-center text-center text-slate-500">
-              <FolderOpen className="w-10 h-10 mb-2 text-slate-600 stroke-[1.5]" />
-              <p className="text-xs font-medium text-slate-400">No Saved Projects Found</p>
-              <p className="text-[11px] text-slate-600 mt-1">
+            <div className="py-12 flex flex-col items-center text-center text-[#62666d]">
+              <FolderOpen className="w-10 h-10 mb-2 text-[#383b3f] stroke-[1.5]" />
+              <p className="text-xs font-medium text-[#8a8f98]">No Saved Projects Found</p>
+              <p className="text-[11px] text-[#62666d] mt-1">
                 Save your timeline edits to access projects here
               </p>
             </div>
@@ -94,19 +92,19 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                   onLoadProject(proj);
                   onClose();
                 }}
-                className="p-3.5 bg-dark-900/60 hover:bg-dark-700/60 border border-dark-700 hover:border-indigo-500/50 rounded-xl flex items-center justify-between cursor-pointer transition-all group"
+                className="p-3.5 bg-[#08090a]/60 hover:bg-[#161718] border border-white/[0.07] hover:border-white/[0.15] rounded-xl flex items-center justify-between cursor-pointer transition-colors group"
               >
                 <div>
-                  <h3 className="text-xs font-semibold text-slate-200 group-hover:text-indigo-300">
+                  <h3 className="text-xs font-medium text-[#d0d6e0] group-hover:text-white">
                     {proj.name}
                   </h3>
-                  <div className="flex items-center space-x-3 text-[10px] font-mono text-slate-500 mt-1">
+                  <div className="flex items-center space-x-3 text-[10px] font-mono text-[#62666d] mt-1">
                     <span className="flex items-center space-x-1">
-                      <Calendar className="w-3 h-3 text-slate-600" />
+                      <Calendar className="w-3 h-3 text-[#62666d]" />
                       <span>{new Date(proj.updatedAt).toLocaleDateString()}</span>
                     </span>
                     <span className="flex items-center space-x-1">
-                      <Clock className="w-3 h-3 text-slate-600" />
+                      <Clock className="w-3 h-3 text-[#62666d]" />
                       <span>{new Date(proj.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                     </span>
                   </div>
@@ -115,7 +113,7 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                 <button
                   onClick={(e) => handleDelete(proj.id, e)}
                   title="Delete Project"
-                  className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-dark-700 transition-colors"
+                  className="ui-press p-2 rounded-md text-[#62666d] hover:text-[#eb5757] hover:bg-white/[0.05]"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
